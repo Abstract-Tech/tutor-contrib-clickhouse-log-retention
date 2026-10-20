@@ -79,7 +79,10 @@ All the XML is in ``tutorclickhouse_log_retention/templates`` (real files, easy 
   the same file.
 - Cairn: no patch exists, so two XML files are rendered and mounted by a
   ``docker-compose.override.yml`` in ``env/local`` (Tutor loads it for ``tutor local``).
-  It replaces an existing override file of that name. Kubernetes is not covered.
+  It replaces an existing override file of that name, so do not also write that file by hand
+  or with a deploy tool. Other plugins that need compose changes can add their services to the
+  same file with the patch ``local-docker-compose-override-services`` (service entries,
+  rendered under ``services:``). Kubernetes is not covered.
 
 Requires Tutor 14.0 or newer.
 
