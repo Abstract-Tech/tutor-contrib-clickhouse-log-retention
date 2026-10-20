@@ -1,13 +1,20 @@
 {# Cairn only: mounts the two files from clickhouse-log-retention/apps into cairn-clickhouse.
    Tutor loads this file for `tutor local`. Rendered to env/local/, so the paths are relative
    to that directory (same style as Cairn's own mounts).
-   When Cairn is not used, the file is empty (a mount for a service that does not exist would break compose). #}
-{% if CAIRN_RUN_CLICKHOUSE is defined and CAIRN_RUN_CLICKHOUSE %}
+   Two plugins cannot both render this file, so other plugins add their own services here with
+   the patch "local-docker-compose-override-services" (service entries, indented 0).
+   When there is nothing to add, the file is "services: {}" (a mount for a service that does not exist would break compose). #}
+{% set cairn_clickhouse = CAIRN_RUN_CLICKHOUSE is defined and CAIRN_RUN_CLICKHOUSE %}
+{% set extra = patch("local-docker-compose-override-services") %}
+{% if cairn_clickhouse or extra %}
 services:
+  {% if cairn_clickhouse %}
   cairn-clickhouse:
     volumes:
       - ../plugins/clickhouse-log-retention/apps/zz-system-ttl.xml:/etc/clickhouse-server/config.d/zz-system-ttl.xml:ro
       - ../plugins/clickhouse-log-retention/apps/zz-noprofiler.xml:/etc/clickhouse-server/users.d/zz-noprofiler.xml:ro
+  {% endif %}
+  {{ extra|indent(2) }}
 {% else %}
 services: {}
 {% endif %}
