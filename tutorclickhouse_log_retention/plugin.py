@@ -40,6 +40,8 @@ from glob import glob
 
 from tutor import hooks
 
+from .commands import drop_stale_logs, truncate_logs
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 ########################################
@@ -73,3 +75,10 @@ hooks.Filters.ENV_TEMPLATE_TARGETS.add_item(
 for path in glob(os.path.join(_HERE, "patches", "*")):
     with open(path, encoding="utf-8") as patch_file:
         hooks.Filters.ENV_PATCHES.add_item((os.path.basename(path), patch_file.read()))
+
+########################################
+# COMMANDS
+########################################
+
+# `tutor local do clickhouse-drop-stale-logs` and `clickhouse-truncate-logs` (commands.py)
+hooks.Filters.CLI_DO_COMMANDS.add_items([drop_stale_logs, truncate_logs])

@@ -55,9 +55,44 @@ until you drop them. List them:
     WHERE database = 'system' AND match(name, '_log_[0-9]+$')
     ORDER BY total_bytes DESC;
 
-Each ``system.<name>_N`` listed is an old copy of ClickHouse's own diagnostics: nothing
-writes to it and neither Cairn nor Aspects reads it, so ``DROP TABLE system.<name>_N`` is
-safe. Never drop a table without a numeric suffix.
+Drop them with one command (a dry run that only lists them, unless you add ``--yes``):
+
+.. code-block:: bash
+
+    tutor local do clickhouse-drop-stale-logs          # list the leftovers and their size
+    tutor local do clickhouse-drop-stale-logs --yes    # drop them
+
+It works for Aspects and Cairn (whichever plugin is enabled), only touches tables in the ``system``
+database named ``<name>_log_<number>``, and runs inside the ClickHouse container with its own
+credentials. Each ``system.<name>_N`` is an old copy of ClickHouse's own diagnostics: nothing writes
+to it and neither Cairn nor Aspects reads it, so dropping it is safe. Never drop a table without a
+numeric suffix. The SQL fallback, if you prefer it:
+
+.. code-block:: sql
+
+    SELECT name, formatReadableSize(total_bytes) AS size
+    FROM system.tables
+    WHERE database = 'system' AND match(name, '_log_[0-9]+$')
+    ORDER BY total_bytes DESC;
+    -- then: DROP TABLE system.<name>_N SYNC
+
+Free space right now
+********************
+
+The TTL only deletes rows when ClickHouse merges the parts, so it is not instant. If a disk is
+filling up and cannot wait, empty the live log tables (diagnostics only, no data database is touched):
+
+.. code-block:: bash
+
+    tutor local do clickhouse-truncate-logs            # list the tables and their size
+    tutor local do clickhouse-truncate-logs --yes      # TRUNCATE them
+    tutor local do clickhouse-truncate-logs --yes --include-query-log   # also query_log
+
+``system.query_log`` is kept by default because the Aspects performance dashboards read it. ClickHouse
+refuses to drop or truncate a table above 50 GB (``max_table_size_to_drop``). For that one statement
+the command creates the ``force_drop_table`` flag file inside the container and removes it again
+right after, also when the statement fails. Both commands need ``tutor local`` or ``tutor dev``
+(not Kubernetes) and a running ClickHouse container.
 
 To free space that is already used, clean up **before** enabling the plugin: drop old
 monthly partitions with ``ALTER TABLE system.<table> DROP PARTITION ID 'YYYYMM'`` (the
