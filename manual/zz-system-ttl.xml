@@ -30,4 +30,6 @@
     <backup_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></backup_log>
     <!-- kept longer: query history -->
     <query_log><ttl>event_date + INTERVAL 30 DAY DELETE</ttl></query_log>
+    <!-- server-wide memory profiler off: no Memory / MemoryPeak rows in trace_log -->
+    <total_memory_profiler_step>0</total_memory_profiler_step>
 </clickhouse>
