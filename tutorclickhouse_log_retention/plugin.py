@@ -81,5 +81,10 @@ for path in glob(os.path.join(_HERE, "patches", "*")):
 # COMMANDS
 ########################################
 
-# `tutor local do clickhouse-drop-stale-logs` and `clickhouse-truncate-logs` (commands.py)
-hooks.Filters.CLI_DO_COMMANDS.add_items([drop_stale_logs, truncate_logs])
+# `tutor local do clickhouse-drop-stale-logs` and `clickhouse-truncate-logs` (commands.py).
+# Tutor 14 has no `do` command group and no CLI_DO_COMMANDS filter. The plugin must still load
+# there (Cairn runs on Tutor 14 in production): the TTL and profiler settings above work
+# everywhere, only the two commands need Tutor 15 or newer.
+_do_commands = getattr(hooks.Filters, "CLI_DO_COMMANDS", None)
+if _do_commands is not None:
+    _do_commands.add_items([drop_stale_logs, truncate_logs])
