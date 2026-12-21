@@ -122,7 +122,7 @@ All the XML is in ``tutorclickhouse_log_retention/templates`` (real files, easy 
   same file with the patch ``local-docker-compose-override-services`` (service entries,
   rendered under ``services:``). Kubernetes is not covered.
 
-Requires Tutor 14.0 or newer.
+Requires Tutor 14.0 or newer. The two ``tutor local do`` commands need Tutor 15 or newer (Tutor 14 has no ``do`` command group): on Tutor 14 the plugin still loads and sets the TTL and profilers, and you clean up with the SQL shown below.
 
 Tested with:
 
