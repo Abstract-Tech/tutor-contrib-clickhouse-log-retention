@@ -5,7 +5,8 @@ next to the real data and never expires it, so the disk fills up slowly.
 
 What this plugin does (nothing else):
   1. TTL: every system log table deletes rows older than N days.
-  2. Query profiler off: the profiler is what makes system.trace_log huge.
+  2. Profilers off: the query profiler and the memory profiler (memory_profiler_step and
+     total_memory_profiler_step = 0) are what make system.trace_log huge.
 
 Settings (config.yml, per instance):
   CLICKHOUSE_LOG_RETENTION_DAYS            days to keep the diagnostic logs (default 7)

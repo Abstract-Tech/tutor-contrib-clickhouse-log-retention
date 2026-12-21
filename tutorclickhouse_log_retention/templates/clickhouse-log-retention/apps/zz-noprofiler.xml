@@ -7,6 +7,8 @@
         <default>
             <query_profiler_real_time_period_ns>0</query_profiler_real_time_period_ns>
             <query_profiler_cpu_time_period_ns>0</query_profiler_cpu_time_period_ns>
+            <!-- also no Memory / MemoryPeak samples (one trace_log row per 4 MiB allocated) -->
+            <memory_profiler_step>0</memory_profiler_step>
         </default>
     </profiles>
 </yandex>

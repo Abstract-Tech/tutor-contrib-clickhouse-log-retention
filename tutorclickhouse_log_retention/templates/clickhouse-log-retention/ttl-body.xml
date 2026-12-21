@@ -24,3 +24,5 @@
 {% endfor %}
 {# Kept longer: the Aspects performance dashboards read query_log. #}
 <query_log><ttl>event_date + INTERVAL {{ query_log_days }} DAY DELETE</ttl></query_log>
+{# Server-wide memory profiler (merges, background work): off, like the query profiler. #}
+<total_memory_profiler_step>0</total_memory_profiler_step>

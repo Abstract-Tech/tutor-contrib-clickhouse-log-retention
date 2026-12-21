@@ -12,7 +12,10 @@ What it does
 ************
 
 1. Sets a TTL on every system log table (default 7 days, ``query_log`` 30 days).
-2. Turns the query profiler off (it is what makes ``system.trace_log`` huge).
+2. Turns the query profiler and the memory profiler off (``query_profiler_*_period_ns``,
+   ``memory_profiler_step`` and ``total_memory_profiler_step`` set to 0). They are what makes
+   ``system.trace_log`` huge: the memory profiler writes one row per 4 MiB allocated, and
+   ClickHouse's own merges can make that millions of rows per hour.
 
 Nothing else is touched: no data database, no live table is dropped.
 
