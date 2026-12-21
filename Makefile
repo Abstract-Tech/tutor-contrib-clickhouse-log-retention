@@ -3,7 +3,10 @@
 SRC_DIRS = ./tutorclickhouse_log_retention
 
 # Warning: These checks are not necessarily run on every PR.
-test: test-lint test-types test-format  # Run some static checks.
+test: test-lint test-types test-format test-unit  # Run some static checks and the unit tests.
+
+test-unit: ## Run unit tests
+	python -m unittest discover -s tests -v
 
 test-format: ## Run code formatting tests
 	ruff format --check --diff ${SRC_DIRS}
